@@ -141,4 +141,4 @@ Only `public/` is exposed by Apache. Keep secrets and internal application files
 
 ## Current Scope
 
-The project currently includes the content database schema and development seed data. It does not yet include content application features. Smarty is configured for server-side rendering with automatic HTML escaping enabled by default. Template names are validated before loading. `App\Core\HtmlEscaper::escape()` is available for safe HTML output outside templates.
+The project includes the content database schema, development seed data, and a homepage that groups recent active articles by active category. Category pages are not implemented yet. Smarty is configured for server-side rendering with automatic HTML escaping enabled by default. Template names are validated before loading. `App\Core\HtmlEscaper::escape()` is available for safe HTML output outside templates.

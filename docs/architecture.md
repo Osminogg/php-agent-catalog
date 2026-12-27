@@ -4,7 +4,7 @@
 
 The project uses a lightweight layered architecture. It keeps HTTP handling, application code, persistence, and presentation in separate areas without a framework or a custom dependency injection container.
 
-The foundation currently includes a front controller, request and response objects, FastRoute, a small controller, a Composition Root, a PDO connection factory, Monolog, and Smarty. Services, repositories, and DTOs have directory placeholders but do not contain application features yet.
+The application includes a front controller, request and response objects, FastRoute, controllers, a Composition Root, a PDO connection factory, Monolog, Smarty, and a lightweight service and repository layer. The homepage groups active articles under active categories.
 
 ## Request Flow
 
@@ -12,7 +12,7 @@ The foundation currently includes a front controller, request and response objec
 2. The front controller loads Composer autoloading and environment settings.
 3. The Composition Root creates the logger, database connection, route dispatcher, and Smarty renderer.
 4. `Request::fromGlobals()` creates a request object from PHP request globals.
-5. FastRoute dispatches the method and path. The current infrastructure route is `GET /health`.
+5. FastRoute dispatches the method and path. `GET /` renders the homepage and `GET /health` reports application status.
 6. The controller returns a `Response`, which sends the status, headers, and body.
 7. `ErrorHandler` creates consistent 400, 404, 405, and 500 responses. Unhandled exceptions are logged through Monolog to standard error. Production responses do not include exception details.
 
@@ -30,11 +30,12 @@ The database connection is initialized during front controller startup. A databa
 - `src/Core/ErrorHandler.php` — formats HTTP errors and logs unhandled exceptions.
 - `src/Core/TemplateRenderer.php` — validates template names and renders Smarty templates.
 - `src/Core/HtmlEscaper.php` — HTML escaping helper for output outside Smarty templates.
-- `src/Controllers/` — HTTP controller actions.
-- `src/Services/` — application and use-case logic when needed.
-- `src/Repositories/` — database access when needed; do not add a generic repository.
-- `src/DTO/` — data transfer objects when a use case needs them.
+- `src/Controllers/` — HTTP controller actions, including the homepage controller.
+- `src/Services/` — application and use-case logic.
+- `src/Repositories/` — database access; do not add a generic repository.
+- `src/DTO/` — data transfer objects used by concrete use cases.
 - `templates/` — Smarty templates, kept outside the public document root.
+- `assets/scss/` — SCSS source stylesheets; compiled public styles are served from `public/assets/`.
 
 ## Composition and Dependencies
 
@@ -46,4 +47,4 @@ Smarty templates live under `templates/`. Compiled templates and Smarty cache fi
 
 ## Scope
 
-The current route is infrastructure-only. No homepage, content model, domain tables, administration features, or business services have been implemented.
+The homepage displays up to three latest active articles for each active category with active articles. Its category buttons link to `/categories/{categoryId}`; category pages are outside the current scope.

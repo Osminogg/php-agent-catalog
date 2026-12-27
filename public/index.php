@@ -21,7 +21,6 @@ try {
         Environment::getString('APP_ENV', 'production') !== 'production',
     );
 
-    $compositionRoot->createDatabaseConnection();
     $request = Request::fromGlobals();
     $router = $compositionRoot->createRouter($errorHandler);
     $response = $router->dispatch($request);

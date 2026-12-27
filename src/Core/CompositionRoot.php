@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Controllers\HomePageController;
 use App\Controllers\HealthController;
+use App\Repositories\HomePageRepository;
+use App\Services\HomePageService;
 use FastRoute\RouteCollector;
 use Monolog\Handler\StreamHandler;
 use Monolog\Logger;
@@ -68,9 +71,14 @@ final readonly class CompositionRoot
     public function createRouter(ErrorHandler $errorHandler): Router
     {
         $healthController = new HealthController($this->createTemplateRenderer());
+        $homePageController = new HomePageController(
+            new HomePageService(new HomePageRepository($this->createDatabaseConnection())),
+            $this->createTemplateRenderer(),
+        );
 
         $dispatcher = simpleDispatcher(
-            static function (RouteCollector $routes) use ($healthController): void {
+            static function (RouteCollector $routes) use ($healthController, $homePageController): void {
+                $routes->get('/', $homePageController);
                 $routes->get('/health', [$healthController, '__invoke']);
             },
         );
