@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Controllers\ArticleDetailController;
 use App\Controllers\CategoryPageController;
 use App\Controllers\HomePageController;
 use App\Controllers\HealthController;
+use App\Repositories\ArticleDetailRepository;
 use App\Repositories\HomePageRepository;
 use App\Repositories\CategoryPageRepository;
+use App\Services\ArticleDetailService;
 use App\Services\CategoryPageService;
 use App\Services\HomePageService;
 use FastRoute\RouteCollector;
@@ -84,11 +87,22 @@ final readonly class CompositionRoot
             $this->createTemplateRenderer(),
             $errorHandler,
         );
+        $articleDetailController = new ArticleDetailController(
+            new ArticleDetailService(new ArticleDetailRepository($databaseConnection)),
+            $this->createTemplateRenderer(),
+            $errorHandler,
+        );
 
         $dispatcher = simpleDispatcher(
-            static function (RouteCollector $routes) use ($healthController, $homePageController, $categoryPageController): void {
+            static function (RouteCollector $routes) use (
+                $healthController,
+                $homePageController,
+                $categoryPageController,
+                $articleDetailController,
+            ): void {
                 $routes->get('/', $homePageController);
                 $routes->get('/categories/{categoryId:\\d+}', $categoryPageController);
+                $routes->get('/articles/{articleId:\\d+}', $articleDetailController);
                 $routes->get('/health', [$healthController, '__invoke']);
             },
         );

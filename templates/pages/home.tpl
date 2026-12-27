@@ -18,6 +18,7 @@
             <div class="article-grid">
                 {foreach $category->articles as $article}
                     <article class="article-card">
+                    <a class="article-card__link" href="/articles/{$article->id}">
                         <img
                             class="article-card__image"
                             src="{$article->imageUrl|default:'/placeholder.jpeg'}"
@@ -25,6 +26,7 @@
                         >
                         <h3>{$article->title}</h3>
                         <p>{$article->description|default:''}</p>
+                    </a>
                     </article>
                 {/foreach}
             </div>
