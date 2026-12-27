@@ -1,0 +1,21 @@
+# Local environment variables
+.env
+.env.*
+!.env.example
+
+# PHP and Composer
+/vendor/
+
+# Node.js and generated assets tooling
+/node_modules/
+
+# Runtime files
+/storage/cache/
+/storage/logs/
+/.phpunit.cache/
+/.php-cs-fixer.cache
+
+# Operating system and IDE files
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,49 @@
+# Architecture
+
+## Overview
+
+The project uses a lightweight layered architecture. It keeps HTTP handling, application code, persistence, and presentation in separate areas without a framework or a custom dependency injection container.
+
+The foundation currently includes a front controller, request and response objects, FastRoute, a small controller, a Composition Root, a PDO connection factory, Monolog, and Smarty. Services, repositories, and DTOs have directory placeholders but do not contain application features yet.
+
+## Request Flow
+
+1. Apache serves `public/` as the only document root and sends requests to `public/index.php`.
+2. The front controller loads Composer autoloading and environment settings.
+3. The Composition Root creates the logger, database connection, route dispatcher, and Smarty renderer.
+4. `Request::fromGlobals()` creates a request object from PHP request globals.
+5. FastRoute dispatches the method and path. The current infrastructure route is `GET /health`.
+6. The controller returns a `Response`, which sends the status, headers, and body.
+7. `ErrorHandler` creates consistent 400, 404, 405, and 500 responses. Unhandled exceptions are logged through Monolog to standard error. Production responses do not include exception details.
+
+The database connection is initialized during front controller startup. A database connection failure therefore produces an HTTP 500 response, including for the health route.
+
+## Main Components
+
+- `public/index.php` — front controller and top-level exception boundary.
+- `src/Core/Request.php` — immutable HTTP request data collected from PHP globals.
+- `src/Core/Response.php` — immutable HTTP status, headers, and body with a `send()` method.
+- `src/Core/Router.php` — FastRoute dispatcher adapter and HTTP error response mapping.
+- `src/Core/CompositionRoot.php` — centralized creation of infrastructure dependencies.
+- `src/Core/Environment.php` — loads `.env` with phpdotenv and reads environment values.
+- `src/Core/PdoConnectionFactory.php` — builds PDO connections with exceptions, associative fetches, native prepared statements, and a connection timeout.
+- `src/Core/ErrorHandler.php` — formats HTTP errors and logs unhandled exceptions.
+- `src/Core/TemplateRenderer.php` — validates template names and renders Smarty templates.
+- `src/Core/HtmlEscaper.php` — HTML escaping helper for output outside Smarty templates.
+- `src/Controllers/` — HTTP controller actions.
+- `src/Services/` — application and use-case logic when needed.
+- `src/Repositories/` — database access when needed; do not add a generic repository.
+- `src/DTO/` — data transfer objects when a use case needs them.
+- `templates/` — Smarty templates, kept outside the public document root.
+
+## Composition and Dependencies
+
+Dependencies are created explicitly in `CompositionRoot`; there is no container. Controllers receive collaborators through their constructors. Add services and repositories only when a concrete use case requires them, then wire those objects in the Composition Root.
+
+## Templates and Output Safety
+
+Smarty templates live under `templates/`. Compiled templates and Smarty cache files are placed in the system temporary directory, outside the web root. Automatic HTML escaping is enabled for Smarty variable output. Template names are validated before they are passed to Smarty. Use `HtmlEscaper::escape()` when producing HTML outside a template.
+
+## Scope
+
+The current route is infrastructure-only. No homepage, content model, domain tables, administration features, or business services have been implemented.

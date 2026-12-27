@@ -1,0 +1,47 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DB_HOST: db
+      DB_CONNECTION_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-app}
+      DB_USERNAME: ${DB_USERNAME:-app}
+      DB_PASSWORD: ${DB_PASSWORD:-app}
+      DB_TEST_DATABASE: ${DB_TEST_DATABASE:-app_test}
+      DB_TEST_USERNAME: ${DB_TEST_USERNAME:-app_test}
+      DB_TEST_PASSWORD: ${DB_TEST_PASSWORD:-app_test}
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - .:/var/www/project
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-app}
+      MYSQL_USER: ${DB_USERNAME:-app}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-app}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      MYSQL_TEST_DATABASE: ${DB_TEST_DATABASE:-app_test}
+      MYSQL_TEST_USERNAME: ${DB_TEST_USERNAME:-app_test}
+      MYSQL_TEST_PASSWORD: ${DB_TEST_PASSWORD:-app_test}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/setup-test-database.sh:/usr/local/bin/setup-test-database:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  mysql_data:
