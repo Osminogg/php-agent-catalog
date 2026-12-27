@@ -26,7 +26,7 @@ final readonly class Router
         $routeInfo = $this->dispatcher->dispatch($request->method, rawurldecode($uriPath));
 
         return match ($routeInfo[0]) {
-            Dispatcher::FOUND => $this->invokeHandler($routeInfo[1], $request),
+            Dispatcher::FOUND => $this->invokeHandler($routeInfo[1], $request->withRouteParams($routeInfo[2])),
             Dispatcher::METHOD_NOT_ALLOWED => $this->errorHandler->methodNotAllowed($routeInfo[1]),
             default => $this->errorHandler->notFound(),
         };

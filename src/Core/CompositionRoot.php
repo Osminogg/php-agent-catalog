@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Controllers\CategoryPageController;
 use App\Controllers\HomePageController;
 use App\Controllers\HealthController;
 use App\Repositories\HomePageRepository;
+use App\Repositories\CategoryPageRepository;
+use App\Services\CategoryPageService;
 use App\Services\HomePageService;
 use FastRoute\RouteCollector;
 use Monolog\Handler\StreamHandler;
@@ -71,14 +74,21 @@ final readonly class CompositionRoot
     public function createRouter(ErrorHandler $errorHandler): Router
     {
         $healthController = new HealthController($this->createTemplateRenderer());
+        $databaseConnection = $this->createDatabaseConnection();
         $homePageController = new HomePageController(
-            new HomePageService(new HomePageRepository($this->createDatabaseConnection())),
+            new HomePageService(new HomePageRepository($databaseConnection)),
             $this->createTemplateRenderer(),
+        );
+        $categoryPageController = new CategoryPageController(
+            new CategoryPageService(new CategoryPageRepository($databaseConnection)),
+            $this->createTemplateRenderer(),
+            $errorHandler,
         );
 
         $dispatcher = simpleDispatcher(
-            static function (RouteCollector $routes) use ($healthController, $homePageController): void {
+            static function (RouteCollector $routes) use ($healthController, $homePageController, $categoryPageController): void {
                 $routes->get('/', $homePageController);
+                $routes->get('/categories/{categoryId:\\d+}', $categoryPageController);
                 $routes->get('/health', [$healthController, '__invoke']);
             },
         );

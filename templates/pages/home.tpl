@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Каталог</title>
-    <link rel="stylesheet" href="/assets/homepage.css">
+    <link rel="stylesheet" href="/assets/main.css">
 </head>
 <body>
 <main class="home">
