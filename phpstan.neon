@@ -1,6 +1,9 @@
 parameters:
     level: 6
     paths:
+        - bin
+        - database/migrations
+        - database/seeds
         - src
         - tests
     bootstrapFiles:

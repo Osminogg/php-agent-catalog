@@ -78,6 +78,22 @@ docker compose exec app vendor/bin/phinx status -e testing
 docker compose exec app vendor/bin/phinx migrate -e testing
 ```
 
+## Content Seed Data
+
+Insert three sample categories, two sample articles, and their category links with:
+
+```sh
+docker compose exec app composer db:seed
+```
+
+The command is repeatable and replaces only records created by this seed. Clear all rows from the development content tables with:
+
+```sh
+docker compose exec app composer db:clear
+```
+
+Both commands require `APP_ENV=development`; clearing refuses to run in testing or production. Seeded articles use `http://localhost:8080/placeholder.jpeg` as their absolute image URL.
+
 The MySQL service includes an idempotent setup script for the dedicated test database and user. Run it again after changing the `DB_TEST_*` values in `.env`:
 
 ```sh
@@ -125,4 +141,4 @@ Only `public/` is exposed by Apache. Keep secrets and internal application files
 
 ## Current Scope
 
-The project is an infrastructure foundation. It does not yet include application services, domain migrations, or content features. Smarty is configured for server-side rendering with automatic HTML escaping enabled by default. Template names are validated before loading. `App\Core\HtmlEscaper::escape()` is available for safe HTML output outside templates.
+The project currently includes the content database schema and development seed data. It does not yet include content application features. Smarty is configured for server-side rendering with automatic HTML escaping enabled by default. Template names are validated before loading. `App\Core\HtmlEscaper::escape()` is available for safe HTML output outside templates.

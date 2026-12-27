@@ -1,10 +1,13 @@
 ---
 title: "[Short task title]"
+id: "0001"
 status: pending
 created: YYYY-MM-DD
 ---
 
-# [Short task title]
+# 0001 — [Short task title]
+
+Task IDs use four digits, start at `0001`, and increase sequentially. Prefix each task filename with its ID, for example `0001-short-task-title.md`. Assign the next number after the highest existing task ID across all status folders; never reuse an ID.
 
 ## Request
 

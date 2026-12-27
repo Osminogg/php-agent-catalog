@@ -32,7 +32,7 @@ Copy `.env.example` to `.env` and set local passwords. The `.env` file is ignore
 
 ## Phinx
 
-Phinx configuration is in the root `phinx.php` file. Migration files belong in `database/migrations/`; seed files belong in `database/seeds/`. Phinx tracks applied migrations in the `phinxlog` table. There are currently no domain migrations or seeds.
+Phinx configuration is in the root `phinx.php` file. Migration files belong in `database/migrations/`; seed files belong in `database/seeds/`. Phinx tracks applied migrations in the `phinxlog` table. The content migration creates `categories`, `articles`, and the many-to-many `article_categories` table. It has been applied to the development and dedicated testing databases.
 
 Check or apply migrations in the development database:
 
@@ -59,3 +59,21 @@ docker compose exec db sh /usr/local/bin/setup-test-database
 The setup script is idempotent. Run it again after changing `DB_TEST_DATABASE`, `DB_TEST_USERNAME`, or `DB_TEST_PASSWORD` in `.env`. The script only manages the configured test database and user; it does not create application tables.
 
 Never run tests or migrations against a production database. Use `APP_ENV=testing` for test runs.
+
+## Development Seed Data and Clearing
+
+Run the development seed from the PHP container:
+
+```sh
+docker compose exec app composer db:seed
+```
+
+The seed creates three categories, two articles, and four category links. Each article uses the absolute placeholder URL `http://localhost:8080/placeholder.jpeg`. Re-running the command replaces only rows owned by this seed (identified by the `Seed: ` prefix), so the operation is repeatable.
+
+Clear all rows from the development content tables with:
+
+```sh
+docker compose exec app composer db:clear
+```
+
+Both commands require `APP_ENV=development`. `db:clear` deletes article-category links, articles, and categories inside a transaction. It refuses to run in testing or production. Integration tests use only the dedicated test database and remove their seed rows after each test.
