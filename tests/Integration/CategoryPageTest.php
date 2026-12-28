@@ -38,6 +38,8 @@ final class CategoryPageTest extends TestCase
         self::assertStringContainsString('A description with &lt;markup&gt; &amp; details', $firstPage->body);
         self::assertStringContainsString('Category page fixture: Article 14', $firstPage->body);
         self::assertStringContainsString('Category page fixture: Article 03', $firstPage->body);
+        self::assertStringContainsString('Просмотры: 140', $firstPage->body);
+        self::assertStringContainsString('Дата публикации: 2026-03-14 10:00:00', $firstPage->body);
         self::assertStringNotContainsString('Category page fixture: Article 02', $firstPage->body);
         self::assertStringNotContainsString('Category page fixture: Inactive article', $firstPage->body);
         self::assertSame(12, substr_count($firstPage->body, 'class="article-card"'));

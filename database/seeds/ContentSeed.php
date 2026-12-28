@@ -20,45 +20,97 @@ final class ContentSeed extends AbstractSeed
 
         $timestamp = gmdate('Y-m-d H:i:s');
         $categoryIds = [
-            $this->insertCategory($connection, 'Seed: Technology', 'Seed category for technology articles.', $timestamp),
-            $this->insertCategory($connection, 'Seed: Guides', 'Seed category for practical guides.', $timestamp),
-            $this->insertCategory($connection, 'Seed: News', 'Seed category for sample news.', $timestamp),
+            'technology' => $this->insertCategory(
+                $connection,
+                'Seed: Technology',
+                'Seed category with more than one page of active articles.',
+                $timestamp,
+            ),
+            'guides' => $this->insertCategory($connection, 'Seed: Guides', 'Seed category for practical guides.', $timestamp),
+            'news' => $this->insertCategory($connection, 'Seed: News', 'Seed category for sample news.', $timestamp),
+            'research' => $this->insertCategory($connection, 'Seed: Research', 'Seed category for research articles.', $timestamp),
+            'culture' => $this->insertCategory($connection, 'Seed: Culture', 'Seed category for culture articles.', $timestamp),
+            'inactive' => $this->insertCategory(
+                $connection,
+                'Seed: Inactive Category',
+                'Inactive category used to verify public filtering.',
+                $timestamp,
+                false,
+            ),
         ];
 
-        $imageUrl = 'http://localhost:8080/placeholder.jpeg';
-        $articleIds = [
-            $this->insertArticle(
-                $connection,
-                'Seed: Getting Started',
-                'A sample article used to verify the database seed.',
-                'This is test seed content for the article schema.',
-                $imageUrl,
-                12,
-                true,
-                $timestamp,
-            ),
-            $this->insertArticle(
-                $connection,
-                'Seed: Database Basics',
-                'A second sample article used to verify category links.',
-                'This sample article belongs to more than one category.',
-                $imageUrl,
-                3,
-                true,
-                $timestamp,
-            ),
+        $associations = [];
+        $sequence = 0;
+        $baseDate = new \DateTimeImmutable('2026-01-01 10:00:00', new \DateTimeZone('UTC'));
+        $articleCounts = [
+            'technology' => 15,
+            'guides' => 4,
+            'news' => 4,
+            'research' => 4,
+            'culture' => 4,
         ];
+        $extraCategories = [
+            'technology' => [1 => ['guides'], 2 => ['news'], 3 => ['research']],
+            'guides' => [1 => ['news'], 2 => ['culture']],
+            'news' => [1 => ['research']],
+            'research' => [1 => ['culture']],
+            'culture' => [1 => ['guides']],
+        ];
+
+        foreach ($articleCounts as $categoryKey => $articleCount) {
+            $categoryTitle = ucfirst($categoryKey);
+
+            for ($articleNumber = 1; $articleNumber <= $articleCount; $articleNumber++) {
+                $sequence++;
+                $articleTitle = sprintf('Seed: %s Article %02d', $categoryTitle, $articleNumber);
+                $publicationDate = $baseDate
+                    ->modify(sprintf('+%d days', $sequence * 3))
+                    ->format('Y-m-d H:i:s');
+                $articleId = $this->insertArticle(
+                    $connection,
+                    $articleTitle,
+                    sprintf('Sample %s article %02d for sorting, layout, and pagination checks.', $categoryKey, $articleNumber),
+                    sprintf('This is deterministic seed content for %s article %02d.', $categoryKey, $articleNumber),
+                    'http://localhost:8080/placeholder.jpeg',
+                    ($sequence * 37) % 1200,
+                    true,
+                    $publicationDate,
+                );
+                $associations[] = [$articleId, $categoryIds[$categoryKey]];
+
+                foreach ($extraCategories[$categoryKey][$articleNumber] ?? [] as $extraCategoryKey) {
+                    $associations[] = [$articleId, $categoryIds[$extraCategoryKey]];
+                }
+            }
+        }
+
+        $inactiveArticleId = $this->insertArticle(
+            $connection,
+            'Seed: Inactive Article',
+            'Inactive article used to verify public filtering.',
+            'This inactive article should not appear on public pages.',
+            'http://localhost:8080/placeholder.jpeg',
+            999,
+            false,
+            '2026-12-01 10:00:00',
+        );
+        $associations[] = [$inactiveArticleId, $categoryIds['technology']];
+
+        $hiddenCategoryArticleId = $this->insertArticle(
+            $connection,
+            'Seed: Active Article in Inactive Category',
+            'Active article associated with an inactive category.',
+            'This article should be hidden with its inactive category.',
+            'http://localhost:8080/placeholder.jpeg',
+            777,
+            true,
+            '2026-12-02 10:00:00',
+        );
+        $associations[] = [$hiddenCategoryArticleId, $categoryIds['inactive']];
 
         $associationStatement = $connection->prepare(
             'INSERT INTO article_categories (article_id, category_id) VALUES (:article_id, :category_id)',
         );
-        $associations = [
-            [$articleIds[0], $categoryIds[0]],
-            [$articleIds[0], $categoryIds[1]],
-            [$articleIds[1], $categoryIds[1]],
-            [$articleIds[1], $categoryIds[2]],
-        ];
-
         foreach ($associations as [$articleId, $categoryId]) {
             $associationStatement->execute([
                 'article_id' => $articleId,
@@ -78,8 +130,13 @@ final class ContentSeed extends AbstractSeed
         $connection->exec("DELETE FROM categories WHERE name LIKE 'Seed: %'");
     }
 
-    private function insertCategory(\PDO $connection, string $name, string $description, string $timestamp): int
-    {
+    private function insertCategory(
+        \PDO $connection,
+        string $name,
+        string $description,
+        string $timestamp,
+        bool $isActive = true,
+    ): int {
         $statement = $connection->prepare(
             'INSERT INTO categories (name, description, is_active, created_at, updated_at) '
             . 'VALUES (:name, :description, :is_active, :created_at, :updated_at)',
@@ -87,7 +144,7 @@ final class ContentSeed extends AbstractSeed
         $statement->execute([
             'name' => $name,
             'description' => $description,
-            'is_active' => true,
+            'is_active' => (int) $isActive,
             'created_at' => $timestamp,
             'updated_at' => $timestamp,
         ]);
@@ -116,7 +173,7 @@ final class ContentSeed extends AbstractSeed
             'body' => $body,
             'image_url' => $imageUrl,
             'views' => $views,
-            'is_active' => $isActive,
+            'is_active' => (int) $isActive,
             'created_at' => $timestamp,
             'updated_at' => $timestamp,
         ]);

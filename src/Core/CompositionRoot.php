@@ -76,20 +76,21 @@ final readonly class CompositionRoot
 
     public function createRouter(ErrorHandler $errorHandler): Router
     {
-        $healthController = new HealthController($this->createTemplateRenderer());
+        $templateRenderer = $this->createTemplateRenderer();
+        $healthController = new HealthController($templateRenderer);
         $databaseConnection = $this->createDatabaseConnection();
         $homePageController = new HomePageController(
             new HomePageService(new HomePageRepository($databaseConnection)),
-            $this->createTemplateRenderer(),
+            $templateRenderer,
         );
         $categoryPageController = new CategoryPageController(
             new CategoryPageService(new CategoryPageRepository($databaseConnection)),
-            $this->createTemplateRenderer(),
+            $templateRenderer,
             $errorHandler,
         );
         $articleDetailController = new ArticleDetailController(
             new ArticleDetailService(new ArticleDetailRepository($databaseConnection)),
-            $this->createTemplateRenderer(),
+            $templateRenderer,
             $errorHandler,
         );
 

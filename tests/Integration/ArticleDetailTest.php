@@ -41,6 +41,8 @@ final class ArticleDetailTest extends TestCase
         self::assertStringContainsString('Дата публикации: 2026-04-01 10:00:00', $firstResponse->body);
         self::assertStringContainsString('Category fixture: &lt;First category&gt;', $firstResponse->body);
         self::assertStringContainsString('Category fixture: Second category', $firstResponse->body);
+        self::assertStringContainsString('class="article-page__category"', $firstResponse->body);
+        self::assertStringContainsString('href="/categories/' . $fixtures['first_category'] . '"', $firstResponse->body);
         self::assertStringContainsString('Просмотры: 1', $firstResponse->body);
         self::assertSame(1, $this->viewsFor($fixtures['current']));
 

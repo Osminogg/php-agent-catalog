@@ -99,6 +99,29 @@ body {
     font: inherit;
 }
 
+.category-page__select-wrap {
+    position: relative;
+    display: inline-flex;
+}
+
+.category-page__select-wrap::after {
+    position: absolute;
+    top: calc(50% - 5px);
+    right: 14px;
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid #5c6570;
+    border-bottom: 1.5px solid #5c6570;
+    content: "";
+    pointer-events: none;
+    transform: rotate(45deg);
+}
+
+.category-page__select-wrap select {
+    appearance: none;
+    padding-right: 36px;
+}
+
 .category-page__pagination {
     display: flex;
     justify-content: center;
@@ -157,8 +180,15 @@ body {
     list-style: none;
 }
 
-.article-page__categories a {
+.article-page__category {
+    display: inline-block;
+    padding: 5px 10px;
+    border: 1px solid #c8cdd4;
+    border-radius: 999px;
+    background: #fff;
     color: inherit;
+    font-size: 0.85rem;
+    text-decoration: none;
 }
 
 .article-page__related {

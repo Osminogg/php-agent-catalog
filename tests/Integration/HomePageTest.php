@@ -64,6 +64,8 @@ final class HomePageTest extends TestCase
         self::assertStringContainsString('>Все статьи</a>', $response->body);
         self::assertStringContainsString('Newest &lt;article&gt;', $response->body);
         self::assertStringContainsString('Description with &lt;markup&gt; &amp; details', $response->body);
+        self::assertStringContainsString('Просмотры: 0', $response->body);
+        self::assertStringContainsString('Дата публикации: 2026-01-03 10:00:00', $response->body);
         self::assertStringNotContainsString('Homepage fixture: Oldest article', $response->body);
         self::assertStringNotContainsString('Homepage fixture: Inactive article', $response->body);
         self::assertStringNotContainsString('Homepage fixture: Article in inactive category', $response->body);

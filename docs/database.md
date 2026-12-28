@@ -68,7 +68,7 @@ Run the development seed from the PHP container:
 docker compose exec app composer db:seed
 ```
 
-The seed creates three categories, two articles, and four category links. Each article uses the absolute placeholder URL `http://localhost:8080/placeholder.jpeg`. Re-running the command replaces only rows owned by this seed (identified by the `Seed: ` prefix), so the operation is repeatable.
+The seed creates six categories, 33 articles, and 41 category links. The Technology category has 15 active articles for pagination checks; other categories have multiple active articles, and several articles belong to more than one category. Views and publication dates vary, and inactive records are included to exercise public filtering. Each article uses the absolute placeholder URL `http://localhost:8080/placeholder.jpeg`. Re-running the command replaces only rows owned by this seed (identified by the `Seed: ` prefix), so the operation is repeatable.
 
 Clear all rows from the development content tables with:
 

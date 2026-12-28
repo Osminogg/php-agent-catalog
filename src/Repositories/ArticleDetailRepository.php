@@ -87,7 +87,8 @@ final readonly class ArticleDetailRepository
     private function findRelatedArticles(int $articleId): array
     {
         $statement = $this->connection->prepare(
-            'SELECT candidate.id, candidate.title, candidate.description, candidate.image_url '
+            'SELECT candidate.id, candidate.title, candidate.description, candidate.image_url, '
+            . 'candidate.views, candidate.created_at '
             . 'FROM articles AS candidate '
             . 'WHERE candidate.is_active = 1 AND candidate.id <> :current_article_id '
             . 'AND EXISTS ('
@@ -111,6 +112,8 @@ final readonly class ArticleDetailRepository
                 title: (string) $article['title'],
                 description: $article['description'] === null ? null : (string) $article['description'],
                 imageUrl: $article['image_url'] === null ? null : (string) $article['image_url'],
+                views: (int) $article['views'],
+                publishedAt: (string) $article['created_at'],
             );
         }
 

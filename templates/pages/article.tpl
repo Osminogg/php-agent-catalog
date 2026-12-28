@@ -25,7 +25,7 @@
         {if $article->categories|count > 0}
             <ul class="article-page__categories" aria-label="Категории">
                 {foreach $article->categories as $category}
-                    <li><a href="/categories/{$category->id}">{$category->name}</a></li>
+                    <li><a class="article-page__category" href="/categories/{$category->id}">{$category->name}</a></li>
                 {/foreach}
             </ul>
         {/if}
@@ -36,17 +36,7 @@
             <h2 id="related-heading">Похожие статьи</h2>
             <div class="article-grid">
                 {foreach $article->relatedArticles as $relatedArticle}
-                    <article class="article-card">
-                        <a class="article-card__link" href="/articles/{$relatedArticle->id}">
-                            <img
-                                class="article-card__image"
-                                src="{$relatedArticle->imageUrl|default:'/placeholder.jpeg'}"
-                                alt="{$relatedArticle->title}"
-                            >
-                            <h3>{$relatedArticle->title}</h3>
-                            <p>{$relatedArticle->description|default:''}</p>
-                        </a>
-                    </article>
+                    {include file='components/article-card.tpl' article=$relatedArticle}
                 {/foreach}
             </div>
         </section>

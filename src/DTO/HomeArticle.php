@@ -11,6 +11,8 @@ final readonly class HomeArticle
         public string $title,
         public ?string $description,
         public ?string $imageUrl,
+        public int $views,
+        public string $publishedAt,
     ) {
     }
 }

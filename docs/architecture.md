@@ -47,4 +47,4 @@ Smarty templates live under `templates/`. Compiled templates and Smarty cache fi
 
 ## Scope
 
-The homepage displays up to three latest active articles for each active category with active articles. Category pages display active articles with view and publication date sorting and pagination. Article pages display article details, increment views on each successful GET, and show up to three active articles sharing one or more categories.
+The homepage displays up to three latest active articles for each active category with active articles, including each card's views and publication date. Category pages display active articles with view and publication date sorting and pagination, including the same card metadata. Article pages display article details, increment views on each successful GET, and show up to three active articles sharing one or more categories. A single Smarty renderer is shared across route controllers.

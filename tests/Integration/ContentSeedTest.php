@@ -40,27 +40,48 @@ final class ContentSeedTest extends TestCase
         $this->runSeed();
         $this->runSeed();
 
-        self::assertSame(3, (int) $this->connection->query(
+        self::assertSame(6, (int) $this->connection->query(
             "SELECT COUNT(*) FROM categories WHERE name LIKE 'Seed: %'",
         )->fetchColumn());
-        self::assertSame(2, (int) $this->connection->query(
+        self::assertSame(33, (int) $this->connection->query(
             "SELECT COUNT(*) FROM articles WHERE title LIKE 'Seed: %'",
         )->fetchColumn());
-        self::assertSame(4, (int) $this->connection->query(
+        self::assertSame(41, (int) $this->connection->query(
             'SELECT COUNT(*) FROM article_categories '
             . 'INNER JOIN articles ON articles.id = article_categories.article_id '
             . "WHERE articles.title LIKE 'Seed: %'",
         )->fetchColumn());
-        self::assertSame(2, (int) $this->connection->query(
+        self::assertSame(8, (int) $this->connection->query(
             'SELECT COUNT(*) FROM ('
             . 'SELECT article_id FROM article_categories '
             . 'INNER JOIN articles ON articles.id = article_categories.article_id '
             . "WHERE articles.title LIKE 'Seed: %' GROUP BY article_id HAVING COUNT(*) > 1"
             . ') AS multi_category_articles',
         )->fetchColumn());
-        self::assertSame(2, (int) $this->connection->query(
+        self::assertSame(33, (int) $this->connection->query(
             "SELECT COUNT(*) FROM articles WHERE title LIKE 'Seed: %' "
             . "AND image_url = 'http://localhost:8080/placeholder.jpeg'",
+        )->fetchColumn());
+        self::assertSame(15, (int) $this->connection->query(
+            'SELECT COUNT(*) FROM article_categories '
+            . 'INNER JOIN categories ON categories.id = article_categories.category_id '
+            . 'INNER JOIN articles ON articles.id = article_categories.article_id '
+            . "WHERE categories.name = 'Seed: Technology' AND categories.is_active = 1 AND articles.is_active = 1",
+        )->fetchColumn());
+        self::assertGreaterThanOrEqual(3, (int) $this->connection->query(
+            'SELECT COUNT(*) FROM ('
+            . 'SELECT categories.id FROM categories '
+            . 'INNER JOIN article_categories ON article_categories.category_id = categories.id '
+            . 'INNER JOIN articles ON articles.id = article_categories.article_id '
+            . "WHERE categories.name LIKE 'Seed: %' AND categories.is_active = 1 AND articles.is_active = 1 "
+            . 'GROUP BY categories.id HAVING COUNT(*) >= 4'
+            . ') AS categories_with_multiple_active_articles',
+        )->fetchColumn());
+        self::assertGreaterThan(1, (int) $this->connection->query(
+            "SELECT COUNT(DISTINCT views) FROM articles WHERE title LIKE 'Seed: %' AND is_active = 1",
+        )->fetchColumn());
+        self::assertGreaterThan(1, (int) $this->connection->query(
+            "SELECT COUNT(DISTINCT created_at) FROM articles WHERE title LIKE 'Seed: %' AND is_active = 1",
         )->fetchColumn());
     }
 

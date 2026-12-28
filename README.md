@@ -80,13 +80,13 @@ docker compose exec app vendor/bin/phinx migrate -e testing
 
 ## Content Seed Data
 
-Insert three sample categories, two sample articles, and their category links with:
+Insert the sample categories, articles, and category links with:
 
 ```sh
 docker compose exec app composer db:seed
 ```
 
-The command is repeatable and replaces only records created by this seed. Clear all rows from the development content tables with:
+The seed contains six categories and 33 articles, including a category with 15 active articles for pagination checks, multi-category relationships, varied views and dates, and inactive records. The command is repeatable and replaces only records created by this seed. Clear all rows from the development content tables with:
 
 ```sh
 docker compose exec app composer db:clear

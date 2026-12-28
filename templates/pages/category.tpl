@@ -18,34 +18,26 @@
 
     <form class="category-page__sorting" method="get" action="/categories/{$categoryPage->id}">
         <label for="sort">Сортировать по</label>
-        <select id="sort" name="sort">
-            <option value="date" {if $categoryPage->sort == 'date'}selected{/if}>Дате публикации</option>
-            <option value="views" {if $categoryPage->sort == 'views'}selected{/if}>Просмотрам</option>
-        </select>
+        <span class="category-page__select-wrap">
+            <select id="sort" name="sort">
+                <option value="date" {if $categoryPage->sort == 'date'}selected{/if}>Дате публикации</option>
+                <option value="views" {if $categoryPage->sort == 'views'}selected{/if}>Просмотрам</option>
+            </select>
+        </span>
         <label for="direction">Порядок</label>
-        <select id="direction" name="direction">
-            <option value="desc" {if $categoryPage->direction == 'desc'}selected{/if}>По убыванию</option>
-            <option value="asc" {if $categoryPage->direction == 'asc'}selected{/if}>По возрастанию</option>
-        </select>
+        <span class="category-page__select-wrap">
+            <select id="direction" name="direction">
+                <option value="desc" {if $categoryPage->direction == 'desc'}selected{/if}>По убыванию</option>
+                <option value="asc" {if $categoryPage->direction == 'asc'}selected{/if}>По возрастанию</option>
+            </select>
+        </span>
         <button type="submit">Применить</button>
     </form>
 
     {if $categoryPage->articles|count > 0}
         <div class="article-grid">
             {foreach $categoryPage->articles as $article}
-                <article class="article-card">
-                    <a class="article-card__link" href="/articles/{$article->id}">
-                        <img
-                            class="article-card__image"
-                            src="{$article->imageUrl|default:'/placeholder.jpeg'}"
-                            alt="{$article->title}"
-                        >
-                        <h2>{$article->title}</h2>
-                        <p>{$article->description|default:''}</p>
-                    </a>
-                    <p class="article-card__meta">Просмотры: {$article->views}</p>
-                    <p class="article-card__meta">Дата публикации: {$article->publishedAt}</p>
-                </article>
+                {include file='components/article-card.tpl' article=$article}
             {/foreach}
         </div>
     {else}

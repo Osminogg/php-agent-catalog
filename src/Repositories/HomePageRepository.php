@@ -21,10 +21,11 @@ final readonly class HomePageRepository
     {
         $rows = $this->connection->query(
             'SELECT category_id, category_name, article_id, article_title, article_description, '
-            . 'article_image_url FROM ('
+            . 'article_image_url, article_views, article_published_at FROM ('
             . 'SELECT categories.id AS category_id, categories.name AS category_name, '
             . 'articles.id AS article_id, articles.title AS article_title, '
             . 'articles.description AS article_description, articles.image_url AS article_image_url, '
+            . 'articles.views AS article_views, articles.created_at AS article_published_at, '
             . 'ROW_NUMBER() OVER (PARTITION BY categories.id '
             . 'ORDER BY articles.created_at DESC, articles.id DESC) AS article_position '
             . 'FROM categories '
@@ -51,6 +52,8 @@ final readonly class HomePageRepository
                 title: (string) $row['article_title'],
                 description: $row['article_description'] === null ? null : (string) $row['article_description'],
                 imageUrl: $row['article_image_url'] === null ? null : (string) $row['article_image_url'],
+                views: (int) $row['article_views'],
+                publishedAt: (string) $row['article_published_at'],
             );
         }
 
